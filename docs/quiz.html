@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AI 應用規劃師刷題系統</title>
+    <link rel="stylesheet" href="./quiz-styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand-card">
+          <div class="brand-mark">QE</div>
+          <div>
+            <h1>AI 應用規劃師刷題系統</h1>
+            <p>離線可用的題庫引擎、學習紀錄與弱點分析中心</p>
+          </div>
+        </div>
+
+        <section class="panel">
+          <div class="section-heading">
+            <span>練習模式</span>
+          </div>
+          <div class="mode-grid">
+            <button class="mode-button active" data-mode="smart">智能加強</button>
+            <button class="mode-button" data-mode="topic">主題刷題</button>
+            <button class="mode-button" data-mode="exam">模擬考</button>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="section-heading">
+            <span>出題篩選</span>
+          </div>
+          <div class="control-stack">
+            <label>
+              <span>科目</span>
+              <select id="subjectFilter"></select>
+            </label>
+            <label>
+              <span>章節</span>
+              <select id="chapterFilter"></select>
+            </label>
+            <label>
+              <span>知識點</span>
+              <select id="topicFilter"></select>
+            </label>
+            <label>
+              <span>難度</span>
+              <select id="difficultyFilter">
+                <option value="all">全部</option>
+                <option value="初級">初級</option>
+                <option value="中級">中級</option>
+              </select>
+            </label>
+            <label>
+              <span>題數</span>
+              <input id="questionCountInput" type="number" min="3" max="30" step="1" value="10" />
+            </label>
+          </div>
+          <div class="button-stack">
+            <button class="primary" id="startPracticeBtn">開始刷題</button>
+            <button class="ghost" id="startExamBtn">開始模擬考</button>
+            <button class="ghost" id="resetProgressBtn">重置學習紀錄</button>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="section-heading">
+            <span>題庫概況</span>
+          </div>
+          <div class="mini-metrics">
+            <div>
+              <strong id="catalogCount">0</strong>
+              <span>可刷題數</span>
+            </div>
+            <div>
+              <strong id="topicCount">0</strong>
+              <span>知識點</span>
+            </div>
+            <div>
+              <strong id="historyCount">0</strong>
+              <span>歷史作答</span>
+            </div>
+          </div>
+        </section>
+      </aside>
+
+      <main class="main">
+        <section class="hero panel">
+          <div>
+            <span class="eyebrow">Question Engineering</span>
+            <h2>從刷題到補弱，一次完成</h2>
+            <p>系統會根據你的歷史作答，自動指出最擅長與最容易失誤的知識點，並提供具體記憶建議。</p>
+          </div>
+          <div class="hero-actions">
+            <button class="ghost" id="seedHistoryBtn">載入示範學習紀錄</button>
+            <button class="ghost" id="exportProgressBtn">匯出進度</button>
+            <label class="ghost file-button">
+              匯入進度
+              <input id="importProgressInput" type="file" accept="application/json" />
+            </label>
+          </div>
+        </section>
+
+        <section class="dashboard-grid">
+          <article class="metric-card panel">
+            <span>總作答數</span>
+            <strong id="totalAnsweredMetric">0</strong>
+            <small id="totalCorrectMetric">正確 0 題</small>
+          </article>
+          <article class="metric-card panel">
+            <span>正答率</span>
+            <strong id="accuracyMetric">0%</strong>
+            <small id="masteryMetric">待建立學習輪廓</small>
+          </article>
+          <article class="metric-card panel">
+            <span>最弱知識點</span>
+            <strong id="weakestMetric">尚無資料</strong>
+            <small id="weakestMetricNote">先完成至少 5 題</small>
+          </article>
+          <article class="metric-card panel">
+            <span>最強知識點</span>
+            <strong id="strongestMetric">尚無資料</strong>
+            <small id="strongestMetricNote">先累積穩定正答率</small>
+          </article>
+        </section>
+
+        <section class="workspace-grid">
+          <article class="panel question-panel">
+            <div class="panel-head">
+              <div>
+                <h3 id="questionPanelTitle">題目區</h3>
+                <p id="questionPanelMeta">尚未開始作答</p>
+              </div>
+              <div class="question-status">
+                <span id="questionIndexBadge" class="badge">0 / 0</span>
+                <span id="sessionModeBadge" class="badge alt">智能加強</span>
+              </div>
+            </div>
+
+            <div id="questionEmptyState" class="empty-state">
+              <h4>題庫已就緒</h4>
+              <p>左側選擇模式與篩選條件後即可開始。智能加強會優先挑你最容易失分的知識點。</p>
+            </div>
+
+            <div id="questionCard" class="question-card hidden">
+              <div class="question-tags">
+                <span class="tag" id="questionSubjectTag"></span>
+                <span class="tag" id="questionTopicTag"></span>
+                <span class="tag" id="questionDifficultyTag"></span>
+              </div>
+              <h4 id="questionStem"></h4>
+              <div id="questionOptions" class="option-list"></div>
+              <div class="answer-actions">
+                <button class="primary" id="submitAnswerBtn">送出答案</button>
+                <button class="ghost" id="nextQuestionBtn" disabled>下一題</button>
+              </div>
+              <div id="feedbackCard" class="feedback-card hidden"></div>
+            </div>
+          </article>
+
+          <article class="panel insights-panel">
+            <div class="panel-head">
+              <div>
+                <h3>學習診斷</h3>
+                <p>根據你的歷史作答即時更新</p>
+              </div>
+            </div>
+            <div class="insight-block">
+              <h4>補強建議</h4>
+              <ul id="recommendationList" class="bullet-list"></ul>
+            </div>
+            <div class="insight-block">
+              <h4>最容易犯錯</h4>
+              <div id="weakTopicList" class="topic-list"></div>
+            </div>
+            <div class="insight-block">
+              <h4>最穩定強項</h4>
+              <div id="strongTopicList" class="topic-list"></div>
+            </div>
+          </article>
+        </section>
+
+        <section class="analytics-grid">
+          <article class="panel">
+            <div class="panel-head">
+              <div>
+                <h3>近期學習紀錄</h3>
+                <p>最近 12 筆作答</p>
+              </div>
+            </div>
+            <div id="historyList" class="history-list"></div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-head">
+              <div>
+                <h3>主題能力地圖</h3>
+                <p>依正答率與出題量排序</p>
+              </div>
+            </div>
+            <div id="masteryBoard" class="mastery-board"></div>
+          </article>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="./quiz-app.js"></script>
+  </body>
+  </html>

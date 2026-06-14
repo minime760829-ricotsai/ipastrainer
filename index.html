@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>保險業務 AI CRM</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">A</div>
+          <div>
+            <h1>保險業務 AI CRM</h1>
+            <p>免費、簡單、給業務日常直接用</p>
+          </div>
+        </div>
+
+        <button class="primary" id="addCustomerBtn">+ 新增客戶</button>
+
+        <label class="search">
+          <span>搜尋客戶</span>
+          <input id="customerSearch" type="search" placeholder="輸入姓名、電話、標籤..." />
+        </label>
+
+        <div class="filter-row" id="customerFilters">
+          <button class="filter-chip active" type="button" data-customer-filter="all">全部</button>
+          <button class="filter-chip" type="button" data-customer-filter="lead">潛在</button>
+          <button class="filter-chip" type="button" data-customer-filter="meeting">已約訪</button>
+          <button class="filter-chip" type="button" data-customer-filter="proposal">提案中</button>
+          <button class="filter-chip" type="button" data-customer-filter="won">成交</button>
+          <button class="filter-chip" type="button" data-customer-filter="dormant">暫緩</button>
+        </div>
+
+        <div class="section-title">客戶清單</div>
+        <div id="customerList" class="customer-list"></div>
+      </aside>
+
+      <main class="main">
+        <section class="hero">
+          <div>
+            <h2>一頁看懂客戶、拜訪、待辦與試算</h2>
+            <p>把錄音、逐字稿、提醒與資產試算都放到同一個工作台。</p>
+          </div>
+          <div class="hero-actions">
+            <button class="ghost" id="seedBtn">載入範例資料</button>
+            <button class="ghost" id="exportBtn">匯出資料</button>
+            <label class="ghost file">
+              匯入資料
+              <input id="importInput" type="file" accept="application/json" />
+            </label>
+          </div>
+        </section>
+
+        <section class="workspace-strip">
+          <div class="workspace-card">
+            <span class="workspace-kicker">今日焦點</span>
+            <strong>先看待辦，再看客戶階段</strong>
+            <p>打開就知道今天最重要的工作是哪幾件。</p>
+          </div>
+          <div class="workspace-card">
+            <span class="workspace-kicker">操作流程</span>
+            <strong>新增客戶 → 寫拜訪 → 看摘要 → 排跟進</strong>
+            <p>保留最直覺的使用順序，降低使用門檻。</p>
+          </div>
+          <div class="workspace-card">
+            <span class="workspace-kicker">保存狀態</span>
+            <strong>本機保存 + JSON 備份</strong>
+            <p>先用免費方式跑起來，之後再接更完整的雲端版本。</p>
+          </div>
+        </section>
+
+        <section class="stats-grid">
+          <div class="stat-card"><span>客戶數</span><strong id="statCustomers">0</strong></div>
+          <div class="stat-card"><span>拜訪紀錄</span><strong id="statVisits">0</strong></div>
+          <div class="stat-card"><span>待辦事項</span><strong id="statTodos">0</strong></div>
+          <div class="stat-card"><span>客戶階段</span><strong id="statPipeline">-</strong></div>
+        </section>
+
+        <section id="emptyState" class="empty-state">
+          <h3>先選一位客戶</h3>
+          <p>或先按左上角新增客戶，開始建立你的業務工作台。</p>
+        </section>
+
+        <section id="customerPanel" class="panel hidden">
+          <div class="panel-head">
+            <div>
+              <h3 id="customerName"></h3>
+              <p id="customerMeta"></p>
+            </div>
+            <div class="panel-actions">
+              <button class="ghost" id="editCustomerBtn">編輯客戶</button>
+              <button class="ghost danger" id="deleteCustomerBtn">刪除</button>
+            </div>
+          </div>
+
+          <div class="grid">
+            <div class="card">
+              <h4>基本資料</h4>
+              <dl class="details">
+                <div><dt>電話</dt><dd id="detailPhone"></dd></div>
+                <div><dt>Line</dt><dd id="detailLine"></dd></div>
+                <div><dt>來源</dt><dd id="detailSource"></dd></div>
+                <div><dt>標籤</dt><dd id="detailTags"></dd></div>
+                <div><dt>備註</dt><dd id="detailNotes"></dd></div>
+              </dl>
+            </div>
+
+            <div class="card">
+              <h4>建議話術</h4>
+              <ul id="suggestionList" class="bullet-list"></ul>
+            </div>
+
+            <div class="card">
+              <h4>進度</h4>
+              <div class="progress-shell"><div id="progressBar" class="progress-bar"></div></div>
+              <p id="progressLabel" class="muted"></p>
+              <div class="progress-meta">
+                <span id="progressVisits"></span>
+                <span id="progressPending"></span>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h4>客戶簡報卡</h4>
+                <button class="ghost" id="copyBriefBtn" type="button">複製</button>
+              </div>
+              <div id="briefCard" class="brief-card"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h4>待辦事項</h4>
+                <button class="ghost" id="refreshTasksBtn" type="button">更新</button>
+              </div>
+              <div id="taskList" class="task-list"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h4>AI 設定</h4>
+                <button class="ghost" id="saveAiSettingsBtn" type="button">儲存設定</button>
+              </div>
+              <label><span>模式</span>
+                <select id="aiModeSelect">
+                  <option value="local">本地摘要</option>
+                  <option value="remote">真正 AI</option>
+                </select>
+              </label>
+              <label><span>API Endpoint</span><input id="aiEndpointInput" type="text" placeholder="https://api.openai.com/v1/chat/completions" /></label>
+              <label><span>Model</span><input id="aiModelInput" type="text" placeholder="gpt-4.1-mini" /></label>
+              <label><span>API Key</span><input id="aiApiKeyInput" type="password" placeholder="如果要接真正 AI 再填" /></label>
+              <p class="muted">沒設定時會自動走免費的本地摘要。</p>
+            </div>
+
+            <div class="card span-2">
+              <div class="card-head">
+                <h4>新增拜訪紀錄</h4>
+                <button class="ghost" id="addVisitBtn">+ 快速新增</button>
+              </div>
+              <form id="visitForm" class="visit-form">
+                <label><span>日期</span><input id="visitDate" type="date" /></label>
+                <label><span>地點</span><input id="visitLocation" type="text" placeholder="咖啡廳 / 客戶家 / 公司" /></label>
+                <label class="full"><span>逐字稿 / 重點</span><textarea id="visitTranscript" rows="8" placeholder="把錄音轉文字後貼進來"></textarea></label>
+                <label class="full"><span>補充備註</span><textarea id="visitMemo" rows="4" placeholder="你覺得重要的補充"></textarea></label>
+                <div class="form-actions full">
+                  <button class="primary" type="submit">儲存拜訪</button>
+                  <button class="ghost" type="button" id="clearVisitBtn">清空</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="card span-2">
+              <div class="card-head">
+                <h4>AI 摘要結果</h4>
+                <button class="ghost" id="generateAiBtn" type="button">重新產生</button>
+                <button class="ghost" id="copySummaryBtn">複製摘要</button>
+              </div>
+              <div id="analysisEmpty" class="muted">還沒有摘要，先新增一筆拜訪紀錄。</div>
+              <div id="analysisPanel" class="analysis hidden">
+                <div>
+                  <h5>摘要</h5>
+                  <ul id="summaryList" class="bullet-list"></ul>
+                </div>
+                <div>
+                  <h5>疑慮</h5>
+                  <ul id="concernList" class="bullet-list"></ul>
+                </div>
+                <div>
+                  <h5>承諾</h5>
+                  <ul id="promiseList" class="bullet-list"></ul>
+                </div>
+                <div>
+                  <h5>待辦</h5>
+                  <ul id="todoList" class="bullet-list"></ul>
+                </div>
+              </div>
+            </div>
+
+            <div class="card span-2">
+              <div class="card-head">
+                <h4>拜訪歷史</h4>
+              </div>
+              <div id="visitHistory" class="history"></div>
+            </div>
+
+            <div class="card span-2">
+              <div class="card-head">
+                <h4>客戶時間軸</h4>
+              </div>
+              <div id="timelineList" class="timeline"></div>
+            </div>
+
+            <div class="card span-2">
+              <div class="card-head">
+                <h4>資產放大試算器</h4>
+                <button class="ghost" id="calcResetBtn" type="button">重設</button>
+              </div>
+              <p class="muted">用來快速比較 Plan A / B / C。</p>
+              <form id="calculatorForm" class="calc-form">
+                <label><span>每年投入</span><input id="calcAnnual" type="number" min="0" step="1000" value="300000" /></label>
+                <label><span>投入年數</span><input id="calcYears" type="number" min="1" step="1" value="10" /></label>
+                <label><span>預估報酬率 %</span><input id="calcRate" type="number" min="0" step="0.1" value="5" /></label>
+                <label><span>初始金額</span><input id="calcLumpSum" type="number" min="0" step="1000" value="0" /></label>
+                <label><span>模式</span>
+                  <select id="calcMode">
+                    <option value="cash">Plan A：偏現金流</option>
+                    <option value="reinvest">Plan B：全數再投入</option>
+                    <option value="mixed">Plan C：部分再投入</option>
+                  </select>
+                </label>
+                <label><span>再投入比例 %</span><input id="calcReinvestRatio" type="number" min="0" max="100" step="1" value="50" /></label>
+                <div class="form-actions full">
+                  <button class="primary" type="submit">更新試算</button>
+                </div>
+              </form>
+              <div id="calcOutput" class="calc-output">
+                <div class="calc-metric"><span>總投入</span><strong id="calcTotalInput">-</strong></div>
+                <div class="calc-metric"><span>最終金額</span><strong id="calcFinalValue">-</strong></div>
+                <div class="calc-metric"><span>總增長</span><strong id="calcTotalGain">-</strong></div>
+                <div class="calc-metric"><span>年度現金流</span><strong id="calcAnnualCashflow">-</strong></div>
+              </div>
+              <div class="mode-note" id="calcModeNote"></div>
+              <div class="plan-grid">
+                <div class="plan-card"><span>Plan A</span><strong id="planAValue">-</strong><small>偏現金流</small></div>
+                <div class="plan-card"><span>Plan B</span><strong id="planBValue">-</strong><small>偏複利</small></div>
+                <div class="plan-card"><span>Plan C</span><strong id="planCValue">-</strong><small>混合策略</small></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <aside class="rightbar">
+        <div class="card">
+          <h4>今日待辦</h4>
+          <ul id="todayTodo" class="bullet-list"></ul>
+        </div>
+        <div class="card">
+          <h4>提醒</h4>
+          <ul id="reminderList" class="bullet-list"></ul>
+        </div>
+      </aside>
+    </div>
+
+    <dialog id="customerDialog" class="dialog">
+      <form method="dialog" id="customerForm" class="dialog-form">
+        <h3 id="customerDialogTitle">新增客戶</h3>
+        <label><span>姓名</span><input id="customerNameInput" type="text" required /></label>
+        <label><span>電話</span><input id="customerPhoneInput" type="text" /></label>
+        <label><span>Line</span><input id="customerLineInput" type="text" /></label>
+        <label><span>來源</span><input id="customerSourceInput" type="text" /></label>
+        <label><span>階段</span>
+          <select id="customerStageInput">
+            <option value="lead">潛在</option>
+            <option value="meeting">已約訪</option>
+            <option value="proposal">提案中</option>
+            <option value="won">成交</option>
+            <option value="dormant">暫緩</option>
+          </select>
+        </label>
+        <label><span>標籤</span><input id="customerTagsInput" type="text" placeholder="例如：家庭保障, 現金流" /></label>
+        <label><span>備註</span><textarea id="customerNotesInput" rows="4"></textarea></label>
+        <div class="dialog-actions">
+          <button class="ghost" value="cancel">取消</button>
+          <button class="primary" id="saveCustomerBtn" value="default">儲存</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
