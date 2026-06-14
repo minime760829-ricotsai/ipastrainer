@@ -12,6 +12,10 @@
     "quiz-docs/common-blockers.md",
     "quiz-docs/architecture-and-flow.md",
     "quiz-docs/next-session-prep.md"
+    ,
+    "quiz-docs/github-cloud-course.md",
+    "quiz-docs/github-cloud-session-log.md",
+    "quiz-docs/remote-completion-handbook.md"
   ],
   "steps": [
     {
@@ -73,6 +77,16 @@
       "step": 12,
       "name": "probe_github_auth",
       "result": "Confirmed GitHub browser session is logged out and GitHub CLI is unavailable, so remote push is blocked by missing account credentials."
+    },
+    {
+      "step": 13,
+      "name": "start_github_cloud_course_docs",
+      "result": "Created a dedicated GitHub cloud deployment course file and a turn-by-turn teaching log mapped to the user guidance already given."
+    },
+    {
+      "step": 14,
+      "name": "document_remote_completion_strategy",
+      "result": "Added a remote completion handbook covering the current push blocker, the Tailscale-related reality check, and the exact steps to finish deployment once the home computer is reachable."
     }
   ],
   "verification": {

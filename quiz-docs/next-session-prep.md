@@ -7,6 +7,24 @@
 3. 加入錯題本與收藏題
 4. 補一個管理者後台，用來批次新增知識點與情境
 
+## GitHub 上雲目前停點
+
+目前不是卡在 repo 建立，而是卡在：
+
+- 家中電腦的 `Connect to GitHub` 授權視窗
+
+所以如果下次要先收尾上雲，優先順序是：
+
+1. 取得家中電腦畫面
+2. 完成 GitHub 授權
+3. 執行 `git push -u origin main`
+4. 開啟 Pages
+5. 驗證公開網址
+
+對應手冊：
+
+- [remote-completion-handbook.md](C:/Users/User/Documents/Codex/quiz-docs/remote-completion-handbook.md:1)
+
 ## 下次開場可以直接說
 
 1. 「請把這個刷題系統改成有錯題本和收藏題」
@@ -22,3 +40,5 @@
 - 互動與分析邏輯在 `quiz-app.js`
 - 同步部署檔請先跑 `sync-pages-assets.ps1`
 - 文件在 `quiz-docs/`
+- GitHub remote 已綁到 `https://github.com/minime760829-ricotsai/ipastrainer.git`
+- 本地 push 曾觸發 `git-credential-manager` 的 `Connect to GitHub` 視窗

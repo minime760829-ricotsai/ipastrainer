@@ -40,3 +40,6 @@ http://127.0.0.1:4175/quiz.html
 - [architecture-and-flow.md](C:/Users/User/Documents/Codex/quiz-docs/architecture-and-flow.md:1)
 - [next-session-prep.md](C:/Users/User/Documents/Codex/quiz-docs/next-session-prep.md:1)
 - [task-log.json](C:/Users/User/Documents/Codex/quiz-docs/task-log.json:1)
+- [github-cloud-course.md](C:/Users/User/Documents/Codex/quiz-docs/github-cloud-course.md:1)
+- [github-cloud-session-log.md](C:/Users/User/Documents/Codex/quiz-docs/github-cloud-session-log.md:1)
+- [remote-completion-handbook.md](C:/Users/User/Documents/Codex/quiz-docs/remote-completion-handbook.md:1)
