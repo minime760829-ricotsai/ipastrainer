@@ -17,6 +17,8 @@
 ## 下次我需要的上下文
 
 - 目前入口頁是 `quiz.html`
+- GitHub Pages 部署入口是 `docs/index.html`
 - 題庫邏輯在 `quiz-data.js`
 - 互動與分析邏輯在 `quiz-app.js`
+- 同步部署檔請先跑 `sync-pages-assets.ps1`
 - 文件在 `quiz-docs/`

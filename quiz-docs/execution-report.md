@@ -21,6 +21,12 @@
 5. 用 `quiz-styles.css` 做桌機與手機可用的介面。
 6. 啟動本地伺服器並在瀏覽器實測。
 7. 交叉比對首席工程師檢驗代理回報的驗收項目。
+8. 補上 GitHub Pages 部署結構：
+   - `docs/`
+   - `.nojekyll`
+   - 同步腳本
+   - 部署說明
+9. 初始化 git repo 並建立初始 commit。
 
 ## 遇到的困難
 
@@ -36,6 +42,9 @@
 4. 必須兼顧離線可用與可維護性。
    解法：採純前端靜態架構與 `localStorage`。
 
+5. 無法直接推上 GitHub。
+   解法：已完成本地 git 初始化與 commit，但因環境沒有 GitHub CLI、沒有登入狀態、沒有 remote，因此無法替使用者憑空完成 push。
+
 ## 我怎麼驗證
 
 1. 用 `node --check` 驗證 `quiz-app.js` 與 `quiz-data.js` 語法。
@@ -48,6 +57,9 @@
    - 歷史作答數增加
    - 弱點分析更新
    - 強項分析不再誤判
+7. 確認 `docs/index.html` 能正確載入部署版前台。
+8. 確認 `docs/quiz-app.js`、`docs/quiz-data.js` 語法正確。
+9. 確認本地 git commit 完成。
 
 ## 最終成品狀態
 
@@ -59,3 +71,15 @@
 - 可匯出 / 匯入進度
 - 可離線使用核心流程
 - 有完整交付文件可接續擴充
+- 已整理成 GitHub Pages 可部署結構
+- 已完成本地 git 初始化與 commit
+
+## 目前唯一未完成的外部步驟
+
+還沒有推上你的 GitHub 帳號。不是專案本身有問題，而是這台環境目前缺：
+
+- 已登入的 GitHub 帳號
+- GitHub CLI 或可用 remote
+- 可直接 push 的憑證
+
+一旦補上 remote 與登入，這份專案即可直接推上去並開 GitHub Pages。
